@@ -131,6 +131,31 @@ public class CommodityDispenseServiceImplTest extends BaseModuleContextSensitive
 	}
 	
 	@Test
+	public void shouldStoreTheBatchAndLockItOnceBilled() {
+		MedicalSupplyOrder order = newOrder(5);
+		CommodityDispense pending = newDispense(order, Status.PENDING, 2.0);
+		pending.setBatchNumber("LOT-A");
+		pending = service.saveCommodityDispense(pending);
+		Context.flushSession();
+		Context.clearSession();
+		
+		pending = service.getCommodityDispenseByUuid(pending.getUuid());
+		assertEquals("LOT-A", pending.getBatchNumber());
+		pending.setBillReference("4c2a1b3e-0000-4000-8000-000000000002");
+		service.saveCommodityDispense(pending);
+		Context.flushSession();
+		
+		pending.setBatchNumber("LOT-B");
+		try {
+			service.saveCommodityDispense(pending);
+			fail("Changing the batch of a billed dispense must be rejected");
+		}
+		catch (APIException expected) {
+			assertTrue(expected.getMessage(), expected.getMessage().contains("batch of a billed dispense"));
+		}
+	}
+	
+	@Test
 	public void shouldRejectDispensingMoreThanOrdered() {
 		MedicalSupplyOrder order = newOrder(5);
 		service.saveCommodityDispense(newDispense(order, Status.PENDING, 4.0));
