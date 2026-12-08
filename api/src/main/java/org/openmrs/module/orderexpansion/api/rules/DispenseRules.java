@@ -32,11 +32,14 @@ public final class DispenseRules {
 		
 		private final String billReference;
 		
-		public PersistedState(Integer orderId, Status status, Double quantity, String billReference) {
+		private final String batchNumber;
+		
+		public PersistedState(Integer orderId, Status status, Double quantity, String billReference, String batchNumber) {
 			this.orderId = orderId;
 			this.status = status;
 			this.quantity = quantity;
 			this.billReference = billReference;
+			this.batchNumber = batchNumber;
 		}
 		
 		public Integer getOrderId() {
@@ -53,6 +56,10 @@ public final class DispenseRules {
 		
 		public String getBillReference() {
 			return billReference;
+		}
+		
+		public String getBatchNumber() {
+			return batchNumber;
 		}
 	}
 	
@@ -79,9 +86,9 @@ public final class DispenseRules {
 	
 	/**
 	 * Checks a change to an existing row. A new row ({@code before == null}) may start in any status. A
-	 * PENDING row may change quantity until it is billed, and may move to COMPLETED or DECLINED. A
-	 * COMPLETED or DECLINED row is final: only its comment and an unset bill reference may change. The
-	 * order a row belongs to and a bill reference, once set, never change.
+	 * PENDING row may change quantity and batch until it is billed, and may move to COMPLETED or
+	 * DECLINED. A COMPLETED or DECLINED row is final: only its comment and an unset bill reference may
+	 * change. The order a row belongs to and a bill reference, once set, never change.
 	 */
 	public static void checkChange(PersistedState before, CommodityDispense after) {
 		if (before == null) {
@@ -94,9 +101,13 @@ public final class DispenseRules {
 			throw reject(after, "The bill reference of a dispense cannot be changed once set");
 		}
 		boolean quantityChanged = !sameQuantity(before.getQuantity(), after.getQuantity());
+		boolean batchChanged = !Objects.equals(before.getBatchNumber(), after.getBatchNumber());
 		if (before.getStatus() == Status.PENDING) {
 			if (quantityChanged && before.getBillReference() != null) {
 				throw reject(after, "The quantity of a billed dispense cannot be changed; void it and dispense again");
+			}
+			if (batchChanged && before.getBillReference() != null) {
+				throw reject(after, "The batch of a billed dispense cannot be changed; void it and dispense again");
 			}
 			return;
 		}
@@ -105,6 +116,9 @@ public final class DispenseRules {
 		}
 		if (quantityChanged) {
 			throw reject(after, "The quantity of a " + before.getStatus() + " dispense cannot be changed");
+		}
+		if (batchChanged) {
+			throw reject(after, "The batch of a " + before.getStatus() + " dispense cannot be changed");
 		}
 	}
 	

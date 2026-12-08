@@ -33,7 +33,7 @@ import org.openmrs.module.webservices.rest.web.response.ResponseException;
  * {@code /ws/rest/v1/commoditydispense}: dispensing against any dispensable commodity order.
  * <ul>
  * <li>{@code POST} creates a PENDING, COMPLETED or DECLINED dispense</li>
- * <li>{@code POST /{uuid}} sets the bill reference, or moves a PENDING dispense on</li>
+ * <li>{@code POST /{uuid}} sets the bill reference or batch, or moves a PENDING dispense on</li>
  * <li>{@code GET ?order=} / {@code ?patient=&orderType=} / {@code ?orderType=&location=}, each with
  * optional {@code fromDate} and {@code toDate} on the dispensed date</li>
  * <li>{@code DELETE /{uuid}?reason=} voids; purging is not supported</li>
@@ -97,6 +97,7 @@ public class CommodityDispenseResource extends DataDelegatingCrudResource<Commod
 			description.addProperty("status");
 			description.addProperty("statusReason", nested);
 			description.addProperty("billReference");
+			description.addProperty("batchNumber");
 			description.addProperty("dispenser", Representation.REF);
 			description.addProperty("location", Representation.REF);
 			description.addProperty("dateDispensed");
@@ -127,6 +128,7 @@ public class CommodityDispenseResource extends DataDelegatingCrudResource<Commod
 		description.addProperty("quantityUnits");
 		description.addProperty("statusReason");
 		description.addProperty("billReference");
+		description.addProperty("batchNumber");
 		description.addProperty("dateDispensed");
 		description.addProperty("comment");
 		return description;
@@ -140,6 +142,7 @@ public class CommodityDispenseResource extends DataDelegatingCrudResource<Commod
 		description.addProperty("quantity");
 		description.addProperty("quantityUnits");
 		description.addProperty("billReference");
+		description.addProperty("batchNumber");
 		description.addProperty("dateDispensed");
 		description.addProperty("comment");
 		return description;

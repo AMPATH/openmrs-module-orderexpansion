@@ -17,6 +17,8 @@ public class CommodityDispenseValidator implements Validator {
 	
 	static final int BILL_REFERENCE_MAX_LENGTH = 38;
 	
+	static final int BATCH_NUMBER_MAX_LENGTH = 100;
+	
 	@Override
 	public boolean supports(Class<?> clazz) {
 		return CommodityDispense.class.isAssignableFrom(clazz);
@@ -78,9 +80,19 @@ public class CommodityDispenseValidator implements Validator {
 				    "Quantity units must match the order's units");
 			}
 		}
-		if (dispense.getStatus() == Status.DECLINED && dispense.getStatusReason() == null) {
-			errors.rejectValue("statusReason", "orderexpansion.dispense.statusReason.required",
-			    "A reason is required to decline a dispense");
+		if (dispense.getStatus() == Status.DECLINED) {
+			if (dispense.getStatusReason() == null) {
+				errors.rejectValue("statusReason", "orderexpansion.dispense.statusReason.required",
+				    "A reason is required to decline a dispense");
+			}
+			if (dispense.getBatchNumber() != null) {
+				errors.rejectValue("batchNumber", "orderexpansion.dispense.batchNumber.declined",
+				    "A declined dispense takes nothing from stock, so it has no batch");
+			}
+		}
+		if (dispense.getBatchNumber() != null && dispense.getBatchNumber().length() > BATCH_NUMBER_MAX_LENGTH) {
+			errors.rejectValue("batchNumber", "error.exceededMaxLengthOfField",
+			    "Batch number must be at most " + BATCH_NUMBER_MAX_LENGTH + " characters");
 		}
 		
 		if (dispense.getBillReference() != null && dispense.getBillReference().length() > BILL_REFERENCE_MAX_LENGTH) {

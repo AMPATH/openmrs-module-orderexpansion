@@ -424,4 +424,17 @@
                                  referencedTableName="concept" referencedColumnNames="concept_id"/>
     </changeSet>
 
+    <changeSet id="${project.parent.artifactId}-20261208-commodity-dispense-batch-number" author="AMPATH">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="commodity_dispense"/>
+            <not>
+                <columnExists tableName="commodity_dispense" columnName="batch_number"/>
+            </not>
+        </preConditions>
+        <comment>Add batch_number to commodity_dispense: the stock lot a dispense takes from, synced to Odoo</comment>
+        <addColumn tableName="commodity_dispense">
+            <column name="batch_number" type="varchar(100)"/>
+        </addColumn>
+    </changeSet>
+
 </databaseChangeLog>

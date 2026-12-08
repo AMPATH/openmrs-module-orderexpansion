@@ -77,13 +77,14 @@ public class CommodityDispenseDaoImpl implements CommodityDispenseDao {
 		session.setHibernateFlushMode(FlushMode.MANUAL);
 		try {
 			Object[] row = (Object[]) session
-			        .createQuery("select d.order.orderId, d.status, d.quantity, d.billReference "
+			        .createQuery("select d.order.orderId, d.status, d.quantity, d.billReference, d.batchNumber "
 			                + "from CommodityDispense d where d.commodityDispenseId = :id")
 			        .setParameter("id", commodityDispenseId).uniqueResult();
 			if (row == null) {
 				return null;
 			}
-			return new PersistedState((Integer) row[0], (CommodityDispense.Status) row[1], (Double) row[2], (String) row[3]);
+			return new PersistedState((Integer) row[0], (CommodityDispense.Status) row[1], (Double) row[2], (String) row[3],
+			        (String) row[4]);
 		}
 		finally {
 			session.setHibernateFlushMode(previous);

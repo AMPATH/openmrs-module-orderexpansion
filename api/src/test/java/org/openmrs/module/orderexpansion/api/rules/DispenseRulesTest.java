@@ -34,30 +34,31 @@ public class DispenseRulesTest {
 	public void checkChange_shouldAllowPendingToCompleted() {
 		CommodityDispense row = dispense(order, Status.COMPLETED, 2.0);
 		row.setBillReference("bill-1");
-		DispenseRules.checkChange(new PersistedState(100, Status.PENDING, 2.0, "bill-1"), row);
+		DispenseRules.checkChange(new PersistedState(100, Status.PENDING, 2.0, "bill-1", null), row);
 	}
 	
 	@Test
 	public void checkChange_shouldAllowQuantityChangeOnUnbilledPending() {
-		DispenseRules.checkChange(new PersistedState(100, Status.PENDING, 2.0, null), dispense(order, Status.PENDING, 3.0));
+		DispenseRules.checkChange(new PersistedState(100, Status.PENDING, 2.0, null, null),
+		    dispense(order, Status.PENDING, 3.0));
 	}
 	
 	@Test(expected = APIException.class)
 	public void checkChange_shouldRejectQuantityChangeOnBilledPending() {
 		CommodityDispense row = dispense(order, Status.PENDING, 3.0);
 		row.setBillReference("bill-1");
-		DispenseRules.checkChange(new PersistedState(100, Status.PENDING, 2.0, "bill-1"), row);
+		DispenseRules.checkChange(new PersistedState(100, Status.PENDING, 2.0, "bill-1", null), row);
 	}
 	
 	@Test(expected = APIException.class)
 	public void checkChange_shouldRejectStatusChangeOnCompleted() {
-		DispenseRules.checkChange(new PersistedState(100, Status.COMPLETED, 2.0, null),
+		DispenseRules.checkChange(new PersistedState(100, Status.COMPLETED, 2.0, null, null),
 		    dispense(order, Status.DECLINED, 2.0));
 	}
 	
 	@Test(expected = APIException.class)
 	public void checkChange_shouldRejectQuantityChangeOnCompleted() {
-		DispenseRules.checkChange(new PersistedState(100, Status.COMPLETED, 2.0, null),
+		DispenseRules.checkChange(new PersistedState(100, Status.COMPLETED, 2.0, null, null),
 		    dispense(order, Status.COMPLETED, 1.0));
 	}
 	
@@ -65,19 +66,50 @@ public class DispenseRulesTest {
 	public void checkChange_shouldAllowSettingFirstBillReferenceOnCompleted() {
 		CommodityDispense row = dispense(order, Status.COMPLETED, 2.0);
 		row.setBillReference("bill-1");
-		DispenseRules.checkChange(new PersistedState(100, Status.COMPLETED, 2.0, null), row);
+		DispenseRules.checkChange(new PersistedState(100, Status.COMPLETED, 2.0, null, null), row);
 	}
 	
 	@Test(expected = APIException.class)
 	public void checkChange_shouldRejectChangingABillReference() {
 		CommodityDispense row = dispense(order, Status.COMPLETED, 2.0);
 		row.setBillReference("bill-2");
-		DispenseRules.checkChange(new PersistedState(100, Status.COMPLETED, 2.0, "bill-1"), row);
+		DispenseRules.checkChange(new PersistedState(100, Status.COMPLETED, 2.0, "bill-1", null), row);
 	}
 	
 	@Test(expected = APIException.class)
 	public void checkChange_shouldRejectMovingToAnotherOrder() {
-		DispenseRules.checkChange(new PersistedState(999, Status.PENDING, 2.0, null), dispense(order, Status.PENDING, 2.0));
+		DispenseRules.checkChange(new PersistedState(999, Status.PENDING, 2.0, null, null),
+		    dispense(order, Status.PENDING, 2.0));
+	}
+	
+	@Test
+	public void checkChange_shouldAllowBatchChangeOnUnbilledPending() {
+		CommodityDispense row = dispense(order, Status.PENDING, 2.0);
+		row.setBatchNumber("LOT-B");
+		DispenseRules.checkChange(new PersistedState(100, Status.PENDING, 2.0, null, "LOT-A"), row);
+	}
+	
+	@Test(expected = APIException.class)
+	public void checkChange_shouldRejectBatchChangeOnBilledPending() {
+		CommodityDispense row = dispense(order, Status.PENDING, 2.0);
+		row.setBillReference("bill-1");
+		row.setBatchNumber("LOT-B");
+		DispenseRules.checkChange(new PersistedState(100, Status.PENDING, 2.0, "bill-1", "LOT-A"), row);
+	}
+	
+	@Test
+	public void checkChange_shouldKeepTheBatchWhenABilledPendingIsCompleted() {
+		CommodityDispense row = dispense(order, Status.COMPLETED, 2.0);
+		row.setBillReference("bill-1");
+		row.setBatchNumber("LOT-A");
+		DispenseRules.checkChange(new PersistedState(100, Status.PENDING, 2.0, "bill-1", "LOT-A"), row);
+	}
+	
+	@Test(expected = APIException.class)
+	public void checkChange_shouldRejectBatchChangeOnCompleted() {
+		CommodityDispense row = dispense(order, Status.COMPLETED, 2.0);
+		row.setBatchNumber("LOT-B");
+		DispenseRules.checkChange(new PersistedState(100, Status.COMPLETED, 2.0, null, "LOT-A"), row);
 	}
 	
 	// --- checkAgainstOtherDispenses -------------------------------------------------------------

@@ -75,6 +75,10 @@ public class CommodityDispense extends BaseOpenmrsData {
 	@Column(name = "bill_reference", length = 38)
 	private String billReference;
 	
+	/** The stock lot (Odoo stock.lot name) the quantity is taken from; synced to Odoo on hand-over. */
+	@Column(name = "batch_number", length = 100)
+	private String batchNumber;
+	
 	@ManyToOne
 	@JoinColumn(name = "dispenser", nullable = false)
 	private Provider dispenser;
@@ -177,6 +181,16 @@ public class CommodityDispense extends BaseOpenmrsData {
 	
 	public void setBillReference(String billReference) {
 		this.billReference = billReference;
+	}
+	
+	public String getBatchNumber() {
+		return batchNumber;
+	}
+	
+	/** Trims the batch number; a blank one is stored as none. */
+	public void setBatchNumber(String batchNumber) {
+		String trimmed = batchNumber == null ? null : batchNumber.trim();
+		this.batchNumber = trimmed == null || trimmed.isEmpty() ? null : trimmed;
 	}
 	
 	public Provider getDispenser() {

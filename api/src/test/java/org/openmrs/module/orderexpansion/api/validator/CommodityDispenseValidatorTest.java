@@ -1,6 +1,8 @@
 package org.openmrs.module.orderexpansion.api.validator;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.openmrs.module.orderexpansion.api.rules.DispenseTestData.BOXES;
 import static org.openmrs.module.orderexpansion.api.rules.DispenseTestData.dispense;
@@ -69,6 +71,36 @@ public class CommodityDispenseValidatorTest {
 		CommodityDispense dispense = dispense(order(5), Status.COMPLETED, 2.0);
 		dispense.setQuantityUnits(BOXES);
 		assertTrue(validate(dispense).hasFieldErrors("quantityUnits"));
+	}
+	
+	@Test
+	public void shouldAcceptABatchOnADispense() {
+		CommodityDispense dispense = dispense(order(5), Status.PENDING, 2.0);
+		dispense.setBatchNumber("LOT-A");
+		assertFalse(validate(dispense).hasErrors());
+	}
+	
+	@Test
+	public void shouldRejectABatchOnADecline() {
+		CommodityDispense decline = dispense(order(5), Status.DECLINED, null);
+		decline.setBatchNumber("LOT-A");
+		assertTrue(validate(decline).hasFieldErrors("batchNumber"));
+	}
+	
+	@Test
+	public void shouldRejectABatchNumberThatIsTooLong() {
+		CommodityDispense dispense = dispense(order(5), Status.PENDING, 2.0);
+		dispense.setBatchNumber(new String(new char[101]).replace('\0', 'x'));
+		assertTrue(validate(dispense).hasFieldErrors("batchNumber"));
+	}
+	
+	@Test
+	public void shouldStoreABlankBatchAsNone() {
+		CommodityDispense dispense = dispense(order(5), Status.PENDING, 2.0);
+		dispense.setBatchNumber("  ");
+		assertNull(dispense.getBatchNumber());
+		dispense.setBatchNumber(" LOT-A ");
+		assertEquals("LOT-A", dispense.getBatchNumber());
 	}
 	
 	@Test
